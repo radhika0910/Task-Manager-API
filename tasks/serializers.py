@@ -42,6 +42,11 @@ class TaskSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("must not be empty")
         return value.strip()
 
+    def validate_description(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("must not be empty")
+        return value.strip()
+
     def validate_completed(self, value):
         if not isinstance(value, bool):
             raise serializers.ValidationError("must be a boolean (true or false)")
@@ -87,6 +92,11 @@ class SubTaskCreateSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "parent", "created_at", "updated_at"]
 
     def validate_title(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("must not be empty")
+        return value.strip()
+
+    def validate_description(self, value):
         if not value or not value.strip():
             raise serializers.ValidationError("must not be empty")
         return value.strip()

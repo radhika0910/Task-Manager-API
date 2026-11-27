@@ -96,6 +96,7 @@ components:
       type: object
       required:
         - title
+        - description
       properties:
         title:
           type: string
@@ -331,6 +332,31 @@ paths:
           description: Deleted – no content
         "404":
           description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tasks/priority/{level}/:
+    parameters:
+      - name: level
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [low, medium, high]
+    get:
+      summary: List tasks by priority level
+      description: Returns paginated tasks matching the given priority level, or 400 for invalid levels.
+      responses:
+        "200":
+          description: Paginated list of matching tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedTaskList"
+        "400":
+          description: Invalid priority level
           content:
             application/json:
               schema:

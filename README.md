@@ -64,14 +64,8 @@ docker run --name taskdb \
   -d postgres:16
 ```
 
-### 3. Configure environment
 
-```bash
-cp .env.example .env
-# Edit .env if you changed any Docker values above
-```
-
-### 4. Apply migrations & run
+### 3. Apply migrations & run
 
 ```bash
 python manage.py makemigrations
@@ -94,7 +88,6 @@ The API is now live at **http://127.0.0.1:8000/api/**.
 | `DB_PASSWORD` | `taskpass` | |
 | `DB_HOST` | `localhost` | |
 | `DB_PORT` | `5432` | |
-| `LLM_API_KEY` | *(empty)* | Optional; see [AI Parser](#ai-parser--swapping-for-an-llm) |
 
 > **Never commit `.env`.** It is listed in `.gitignore`.
 
@@ -355,6 +348,14 @@ GET /api/tasks/?priority=high&completed=false&search=rent&ordering=-due_date&pag
 | `search` | `?search=groceries` | Full-text in title + description |
 | `ordering` | `?ordering=-due_date` | Prefix `-` for descending |
 | `page` | `?page=2` | Page number (10 items/page default) |
+
+### Priority Endpoint
+
+```
+GET /api/tasks/priority/{level}/
+```
+
+Filter tasks by priority (`low`, `medium`, or `high`). Returns `400 VALIDATION_ERROR` for any other level.
 
 ---
 

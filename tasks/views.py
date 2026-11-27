@@ -129,6 +129,32 @@ class TaskViewSet(viewsets.ModelViewSet):
         task.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    # ── GET /api/tasks/priority/{level}/ ───────────────────────────────────────
+
+    @action(detail=False, methods=["get"], url_path=r"priority/(?P<level>[^/.]+)")
+    def by_priority(self, request, level=None):
+        """
+        Return tasks matching the given priority level (low, medium, high).
+        Returns 400 in the standard error shape for invalid levels.
+        """
+        allowed = [c[0] for c in Task.Priority.choices]
+        if level not in allowed:
+            return error_response(
+                "VALIDATION_ERROR",
+                "Validation failed",
+                details=[{"field": "level", "issue": f"must be one of {', '.join(allowed)}"}],
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        queryset = self.filter_queryset(self.get_queryset().filter(priority=level))
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
     # ── POST /api/tasks/from-text/ ─────────────────────────────────────────────
 
     @action(detail=False, methods=["post"], url_path="from-text")
