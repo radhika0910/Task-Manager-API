@@ -1,0 +1,425 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "TaskManagerAPI",
+    "description": "Complete Postman / Echo API collection for TaskManagerAPI, including CRUD, NLP creation, subtasks, idempotency, filtering, and hardened edge-case tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "subtaskId",
+      "value": "2",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Task CRUD",
+      "item": [
+        {
+          "name": "Create Task (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buy groceries\",\n  \"description\": \"Milk, eggs, bread\",\n  \"priority\": \"high\",\n  \"due_date\": \"2026-12-01\",\n  \"completed\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "List Tasks (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Retrieve Task (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Task - PUT (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buy groceries and snacks\",\n  \"description\": \"Updated list\",\n  \"priority\": \"medium\",\n  \"due_date\": \"2026-12-05\",\n  \"completed\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Partial Update Task - PATCH (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Task (204 - Cascades Subtasks)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Validation & Error Edge Cases",
+      "item": [
+        {
+          "name": "Empty Title (400 VALIDATION_ERROR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"   \",\n  \"priority\": \"medium\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Impossible Date 2026-02-30 (400 VALIDATION_ERROR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid date test\",\n  \"due_date\": \"2026-02-30\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Invalid Priority (400 VALIDATION_ERROR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Urgent task\",\n  \"priority\": \"urgent\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Invalid Completed Type (400 VALIDATION_ERROR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad boolean test\",\n  \"completed\": \"yes\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Unknown Task ID (404 NOT_FOUND)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/99999/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "99999", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Natural Language (from-text)",
+      "item": [
+        {
+          "name": "Create from Text - Recurring Monthly (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Remind me to pay rent on the 1st of every month\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/from-text/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "from-text", ""]
+            }
+          }
+        },
+        {
+          "name": "Create from Text - Tomorrow (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Submit tax report tomorrow\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/from-text/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "from-text", ""]
+            }
+          }
+        },
+        {
+          "name": "Create from Text - Empty Input (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/from-text/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "from-text", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Subtasks & Breakdown",
+      "item": [
+        {
+          "name": "Create Subtask (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Call the landlord\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/subtasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "subtasks", ""]
+            }
+          }
+        },
+        {
+          "name": "List Subtasks (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/subtasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "subtasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Subtask of a Subtask (400 SUBTASK_NESTING)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Grandchild subtask\",\n  \"priority\": \"low\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{subtaskId}}/subtasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{subtaskId}}", "subtasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Breakdown Task (201)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/breakdown/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "breakdown", ""]
+            }
+          }
+        },
+        {
+          "name": "Breakdown a Subtask (400 SUBTASK_NESTING)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{subtaskId}}/breakdown/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{subtaskId}}", "breakdown", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Idempotency",
+      "item": [
+        {
+          "name": "1st Request with Idempotency-Key (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "demo-key-123" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Idempotent task\",\n  \"priority\": \"medium\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Retry Same Key & Same Body (201 Cached, No Duplicate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "demo-key-123" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Idempotent task\",\n  \"priority\": \"medium\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        },
+        {
+          "name": "Same Key & Different Body (422 IDEMPOTENCY_CONFLICT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "demo-key-123" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Different body\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Filtering, Search, Ordering & Pagination",
+      "item": [
+        {
+          "name": "Combined Filter + Search + Ordering + Page (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/?priority=high&completed=false&search=rent&ordering=-due_date&page=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", ""],
+              "query": [
+                { "key": "priority", "value": "high" },
+                { "key": "completed", "value": "false" },
+                { "key": "search", "value": "rent" },
+                { "key": "ordering", "value": "-due_date" },
+                { "key": "page", "value": "1" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
